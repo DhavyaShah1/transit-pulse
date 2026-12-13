@@ -18,6 +18,7 @@ if str(PROJECT_ROOT) not in sys.path:
 from src.config import DB_PATH, PROCESSED_DIR, RAW_DIR
 from src.features.pipeline import FEATURES
 from src.optimizer.solver import solve_allocation
+from src.agent.assistant import answer_question
 
 st.set_page_config(page_title="Pune Transit Pulse", page_icon="🚌", layout="wide")
 st.title("Pune Transit Pulse")
@@ -284,3 +285,47 @@ with st.expander("Synthetic-data model metrics"):
         hide_index=True,
         use_container_width=True,
     )
+
+with st.expander("GenAI operator assistant"):
+    st.caption(
+        "Tool-using, grounded assistant. It can explain synthetic forecasts, bus status, policy "
+        "documentation, and CP-SAT results. It cannot invent passenger counts or alter solver constraints."
+    )
+    try:
+        genai_enabled = bool(st.secrets.get("OPENAI_API_KEY"))
+    except Exception:
+        genai_enabled = False
+    if genai_enabled:
+        st.success("Provider-backed GenAI is enabled.")
+    else:
+        st.info(
+            "Local grounded mode is active. Set Streamlit secret OPENAI_API_KEY "
+            "(and optionally OPENAI_BASE_URL and OPENAI_MODEL) to enable natural-language provider responses."
+        )
+    if "assistant_messages" not in st.session_state:
+        st.session_state["assistant_messages"] = [
+            {
+                "role": "assistant",
+                "content": (
+                    "Ask about a synthetic stop forecast, bus status, allocation policy, "
+                    "or the CP-SAT recommendation."
+                ),
+            }
+        ]
+    for message in st.session_state["assistant_messages"]:
+        with st.chat_message(message["role"]):
+            st.markdown(message["content"])
+    assistant_prompt = st.chat_input("Ask the operator assistant", key="operator_chat")
+    if assistant_prompt:
+        st.session_state["assistant_messages"].append(
+            {"role": "user", "content": assistant_prompt}
+        )
+        with st.chat_message("user"):
+            st.markdown(assistant_prompt)
+        with st.chat_message("assistant"):
+            with st.spinner("Retrieving verified facts..."):
+                assistant_reply = answer_question(assistant_prompt)
+            st.markdown(assistant_reply)
+        st.session_state["assistant_messages"].append(
+            {"role": "assistant", "content": assistant_reply}
+        )

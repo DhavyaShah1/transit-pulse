@@ -38,6 +38,26 @@ tests/                    Generator, features, model and optimizer checks
 notebooks/                Reserved for optional exploration
 ```
 
+## GenAI / agentic AI layer
+
+The project includes a grounded, tool-using assistant in `src/agent/assistant.py`:
+
+- **Tool routing:** detects operator intent and calls `get_stop_forecast`, `get_bus_status`, or `run_allocation_solver`.
+- **RAG-style grounding:** retrieves relevant lines from `docs/data_dictionary.md` and `docs/dispatch_policy.md`.
+- **Optional provider-backed GenAI:** with `OPENAI_API_KEY`, the assistant sends only the verified tool/document facts to an OpenAI-compatible chat endpoint for natural-language explanation.
+- **Constraint safety:** the assistant cannot change CP-SAT constraints, invent missing records, or approve dispatch. The existing dashboard approval controls remain under dispatcher control.
+- **Deterministic fallback:** if no API key or provider is configured, it returns verified local text instead of a generative answer.
+
+For Streamlit Community Cloud, add these optional secrets in **App settings > Secrets**:
+
+```toml
+OPENAI_API_KEY = "replace-with-your-provider-key"
+OPENAI_BASE_URL = "https://api.openai.com/v1"
+OPENAI_MODEL = "gpt-4o-mini"
+```
+
+`OPENAI_BASE_URL` and `OPENAI_MODEL` are optional. An OpenAI-compatible provider may use the provider's base URL and model name. Do not store real credentials in source code or commit them to GitHub.
+
 ## Deploy on Streamlit Community Cloud
 
 The generated synthetic data, SQLite database, trained model artifacts, and metrics are included in this repository so the app is ready to deploy without retraining.
@@ -60,8 +80,12 @@ flowchart LR
     B --> C[Leakage-safe features]
     C --> D[Forecast model + classifier]
     D --> E[OR-Tools CP-SAT optimizer]
-    B --> F[Streamlit dashboard]
+    B --> F[Streamlit dashboard + operator chat]
     E --> F
+    F --> H[Grounded GenAI assistant]
+    H --> I[Data/policy retrieval + verified tools]
+    I --> D
+    I --> E
     F --> G[Dispatcher approve / reject / edit]
     G --> B
 ```

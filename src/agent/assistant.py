@@ -1,6 +1,8 @@
 import re
-import sqlite3
-from pathlib import Path
+import os
+import json
+import urllib.request
+import urllib.error
 
 import pandas as pd
 
@@ -10,6 +12,73 @@ from src.optimizer.solver import solve_allocation
 
 
 NOTICE = "Synthetic demonstration only; not PMPML data or a real-world recommendation."
+
+
+def _get_genai_config():
+    """Read optional provider configuration from environment variables.
+
+    Streamlit Community Cloud can define OPENAI_API_KEY as a secret. The app
+    remains usable without a key by falling back to grounded deterministic text.
+    """
+    api_key = os.getenv("OPENAI_API_KEY")
+    try:
+        import streamlit as st
+
+        if not api_key:
+            api_key = st.secrets.get("OPENAI_API_KEY")
+    except Exception:
+        pass
+    return {
+        "api_key": api_key,
+        "base_url": os.getenv("OPENAI_BASE_URL", "https://api.openai.com/v1").rstrip("/"),
+        "model": os.getenv("OPENAI_MODEL", "gpt-4o-mini"),
+    }
+
+
+def generate_grounded_response(question: str, facts: str) -> str:
+    """Use an optional LLM only to explain verified tool/retrieval facts."""
+    config = _get_genai_config()
+    if not config["api_key"]:
+        return facts
+    system = (
+        "You are a grounded transit operations assistant. Explain only the verified facts "
+        "provided in the user message. Never estimate, invent, or complete passenger counts. "
+        "Never recommend bypassing maintenance, stale-GPS, capacity, route, or ETA constraints. "
+        "If the facts say data is missing, say data is missing. End with: Synthetic demonstration only."
+    )
+    payload = {
+        "model": config["model"],
+        "temperature": 0,
+        "messages": [
+            {"role": "system", "content": system},
+            {
+                "role": "user",
+                "content": "Operator question:\n{}\n\nVerified facts from tools/document retrieval:\n{}\n\nWrite a concise operator-friendly explanation.".format(
+                    question, facts
+                ),
+            },
+        ],
+    }
+    request = urllib.request.Request(
+        "{}/chat/completions".format(config["base_url"]),
+        data=json.dumps(payload).encode("utf-8"),
+        headers={
+            "Authorization": "Bearer {}".format(config["api_key"]),
+            "Content-Type": "application/json",
+        },
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=15) as response:
+            body = json.loads(response.read().decode("utf-8"))
+        content = body["choices"][0]["message"]["content"].strip()
+        if not content:
+            return facts
+        if "synthetic demonstration" not in content.lower():
+            content = "{} Synthetic demonstration only.".format(content)
+        return content
+    except (urllib.error.URLError, urllib.error.HTTPError, TimeoutError, KeyError, json.JSONDecodeError):
+        return "GenAI provider unavailable; using verified local data instead.\n{}".format(facts)
 
 
 def get_stop_forecast(stop_query: str) -> str:
@@ -91,6 +160,9 @@ def answer_question(query: str) -> str:
     elif "bus" in lowered and any(token in lowered for token in ("status", "where", "gps")):
         fleet = pd.read_csv(RAW_DIR / "fleet.csv")
         bus_id = next((value for value in fleet.bus_id if value.lower() in lowered), None)
+        if bus_id is None:
+            match = re.search(r"\bbus\s+([a-z0-9_-]+)", lowered)
+            bus_id = match.group(1).upper() if match else None
         answer = get_bus_status(bus_id) if bus_id else "Please use a known synthetic bus ID; no matching bus was specified."
     elif any(token in lowered for token in ("forecast", "demand", "boardings")):
         stops = pd.read_csv(RAW_DIR / "stops.csv")
@@ -99,14 +171,17 @@ def answer_question(query: str) -> str:
         stop_query = stop_id or stop_name
         answer = get_stop_forecast(stop_query) if stop_query else "Please specify a known stop ID or exact synthetic stop name."
     if answer is not None:
-        return "{} {}".format(answer, NOTICE)
+        facts = "{} {}".format(answer, NOTICE)
+        return generate_grounded_response(query, facts)
     snippets = _retrieve(query)
     if snippets:
-        return "Retrieved project documentation:\n" + "\n".join(
+        facts = "Retrieved project documentation:\n" + "\n".join(
             "- {}: {}".format(filename, line) for filename, line in snippets
         ) + "\n" + NOTICE
-    return (
+        return generate_grounded_response(query, facts)
+    facts = (
         "I can retrieve documented synthetic-data definitions, stop forecasts, bus status, or run the constrained "
         "allocation solver. The requested information is not available in the local data or policy documents; "
         "I will not invent passenger counts or override solver constraints. " + NOTICE
     )
+    return generate_grounded_response(query, facts)
