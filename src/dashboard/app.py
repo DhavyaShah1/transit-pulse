@@ -292,7 +292,9 @@ with st.expander("GenAI operator assistant"):
         "documentation, and CP-SAT results. It cannot invent passenger counts or alter solver constraints."
     )
     try:
-        genai_enabled = bool(st.secrets.get("OPENAI_API_KEY"))
+        genai_enabled = bool(
+            st.secrets.get("OPENAI_API_KEY") or st.secrets.get("GEMINI_API_KEY")
+        )
     except Exception:
         genai_enabled = False
     if genai_enabled:
@@ -300,7 +302,8 @@ with st.expander("GenAI operator assistant"):
     else:
         st.info(
             "Local grounded mode is active. Set Streamlit secret OPENAI_API_KEY "
-            "(and optionally OPENAI_BASE_URL and OPENAI_MODEL) to enable natural-language provider responses."
+            "or GEMINI_API_KEY (and optionally OPENAI_BASE_URL and OPENAI_MODEL) "
+            "to enable natural-language provider responses."
         )
     if "assistant_messages" not in st.session_state:
         st.session_state["assistant_messages"] = [

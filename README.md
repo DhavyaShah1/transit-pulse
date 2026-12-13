@@ -56,7 +56,15 @@ OPENAI_BASE_URL = "https://api.openai.com/v1"
 OPENAI_MODEL = "gpt-4o-mini"
 ```
 
-`OPENAI_BASE_URL` and `OPENAI_MODEL` are optional. An OpenAI-compatible provider may use the provider's base URL and model name. Do not store real credentials in source code or commit them to GitHub.
+For a free-tier Gemini API key, use:
+
+```toml
+GEMINI_API_KEY = "replace-with-your-gemini-key"
+OPENAI_BASE_URL = "https://generativelanguage.googleapis.com/v1beta/openai"
+OPENAI_MODEL = "gemini-2.5-flash"
+```
+
+`OPENAI_BASE_URL` and `OPENAI_MODEL` are optional. `GEMINI_API_KEY` enables Gemini's OpenAI-compatible endpoint, while provider API quotas and availability are controlled by Google. The default remains local fallback when no key is configured. Do not store real credentials in source code or commit them to GitHub.
 
 ## Deploy on Streamlit Community Cloud
 

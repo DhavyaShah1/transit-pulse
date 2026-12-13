@@ -17,21 +17,38 @@ NOTICE = "Synthetic demonstration only; not PMPML data or a real-world recommend
 def _get_genai_config():
     """Read optional provider configuration from environment variables.
 
-    Streamlit Community Cloud can define OPENAI_API_KEY as a secret. The app
-    remains usable without a key by falling back to grounded deterministic text.
+    Streamlit Community Cloud can define OPENAI_API_KEY or GEMINI_API_KEY as a
+    secret. Gemini and OpenAI-compatible providers use the same chat-completions
+    interface. The app remains usable without a key via grounded local text.
     """
     api_key = os.getenv("OPENAI_API_KEY")
+    provider = "openai"
     try:
         import streamlit as st
 
         if not api_key:
             api_key = st.secrets.get("OPENAI_API_KEY")
+        if not api_key:
+            api_key = st.secrets.get("GEMINI_API_KEY")
+            if api_key:
+                provider = "gemini"
     except Exception:
         pass
+    if not api_key:
+        api_key = os.getenv("GEMINI_API_KEY")
+        if api_key:
+            provider = "gemini"
+    base_url_default = (
+        "https://generativelanguage.googleapis.com/v1beta/openai"
+        if provider == "gemini"
+        else "https://api.openai.com/v1"
+    )
+    model_default = "gemini-2.5-flash" if provider == "gemini" else "gpt-4o-mini"
     return {
         "api_key": api_key,
-        "base_url": os.getenv("OPENAI_BASE_URL", "https://api.openai.com/v1").rstrip("/"),
-        "model": os.getenv("OPENAI_MODEL", "gpt-4o-mini"),
+        "provider": provider,
+        "base_url": os.getenv("OPENAI_BASE_URL", base_url_default).rstrip("/"),
+        "model": os.getenv("OPENAI_MODEL", model_default),
     }
 
 

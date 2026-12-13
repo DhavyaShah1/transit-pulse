@@ -17,6 +17,7 @@ def test_assistant_bus_status_reports_missing_bus():
 
 def test_grounded_provider_falls_back_without_api_key(monkeypatch):
     monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
     facts = "R01-B01 is active. Synthetic demonstration only."
     assert generate_grounded_response("bus status", facts) == facts
 
@@ -51,3 +52,16 @@ def test_grounded_provider_calls_verified_context(monkeypatch):
         )
     assert "R01-B01 is active" in result
     assert "synthetic" in result.lower()
+
+
+def test_gemini_provider_uses_gemini_defaults(monkeypatch):
+    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+    monkeypatch.delenv("OPENAI_BASE_URL", raising=False)
+    monkeypatch.delenv("OPENAI_MODEL", raising=False)
+    monkeypatch.setenv("GEMINI_API_KEY", "test-gemini-key")
+    from src.agent.assistant import _get_genai_config
+
+    config = _get_genai_config()
+    assert config["provider"] == "gemini"
+    assert "generativelanguage.googleapis.com" in config["base_url"]
+    assert config["model"] == "gemini-2.5-flash"
