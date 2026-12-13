@@ -1,0 +1,6 @@
+route_id,route_name,stop_ids,inter_stop_travel_minutes,base_demand_index
+R01,Riverbend–Market Loop,"[""S01"", ""S02"", ""S03"", ""S04"", ""S05"", ""S06""]","[5, 11, 10, 8, 8]",1.25
+R02,Hillview–Civic Centre,"[""S07"", ""S08"", ""S09"", ""S10"", ""S11"", ""S12""]","[11, 5, 10, 6, 5]",0.92
+R03,Garden–University Link,"[""S13"", ""S14"", ""S15"", ""S16"", ""S17"", ""S18""]","[9, 12, 10, 11, 10]",1.12
+R04,Eastfield–Old Town,"[""S19"", ""S20"", ""S21"", ""S22"", ""S23"", ""S24""]","[11, 9, 6, 11, 8]",1.38
+R05,Lakeside–Workshop Road,"[""S25"", ""S26"", ""S27"", ""S28"", ""S29"", ""S30""]","[9, 7, 6, 12, 11]",0.82

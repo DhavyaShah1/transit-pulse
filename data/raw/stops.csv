@@ -1,0 +1,31 @@
+stop_id,stop_name,route_id,stop_sequence,latitude,longitude
+S01,Riverbend,R01,1,18.4712,73.8211
+S02,Mill Junction,R01,2,18.4724,73.8222
+S03,Central Bazaar,R01,3,18.4736,73.8233
+S04,Library Square,R01,4,18.4748,73.8244
+S05,Garden Gate,R01,5,18.476,73.8255
+S06,Market End,R01,6,18.4772,73.8266
+S07,Hillview,R02,1,18.4782,73.8271
+S08,Oak Circle,R02,2,18.4794,73.8282
+S09,Civic Centre,R02,3,18.4806,73.8293
+S10,Arts Quarter,R02,4,18.4818,73.8304
+S11,North Gate,R02,5,18.483,73.8315
+S12,Stonebridge,R02,6,18.4842,73.8326
+S13,Garden East,R03,1,18.4852,73.8331
+S14,Museum Lane,R03,2,18.4864,73.8342
+S15,College Square,R03,3,18.4876,73.8353
+S16,University Gate,R03,4,18.4888,73.8364
+S17,Tech Park,R03,5,18.49,73.8375
+S18,West Meadow,R03,6,18.4912,73.8386
+S19,Eastfield,R04,1,18.4922,73.8391
+S20,Canal Crossing,R04,2,18.4934,73.8402
+S21,Clocktower,R04,3,18.4946,73.8413
+S22,Old Town Hall,R04,4,18.4958,73.8424
+S23,Depot Road,R04,5,18.497,73.8435
+S24,Amber Chowk,R04,6,18.4982,73.8446
+S25,Lakeside,R05,1,18.4992,73.8451
+S26,Willow Park,R05,2,18.5004,73.8462
+S27,Workshop Road,R05,3,18.5016,73.8473
+S28,South Arcade,R05,4,18.5028,73.8484
+S29,Maple Junction,R05,5,18.504,73.8495
+S30,Orchard End,R05,6,18.5052,73.8506
