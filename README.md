@@ -45,7 +45,10 @@ The generated synthetic data, SQLite database, trained model artifacts, and metr
 1. Push this repository to GitHub.
 2. Sign in to Streamlit Community Cloud with your GitHub account and choose **Create app**.
 3. Select repository `DhavyaShah1/transit-pulse`, branch `main`, and main file path `src/dashboard/app.py`.
-4. Deploy. The app reads its data and trained models from `data/raw/` and `data/processed/`.
+4. Open **Advanced settings** and select **Python 3.13** before deploying. The pinned dependencies, including OR-Tools 9.12, are compatible with Python 3.13; Python 3.14 does not have compatible wheels for this dependency set.
+5. Deploy. The app reads its data and trained models from `data/raw/` and `data/processed/`.
+
+If an existing Community Cloud app was created with Python 3.14, pushing code changes alone will not change its Python runtime. Streamlit requires deleting and redeploying the app to change Python versions. Note the existing custom subdomain (`transitpulsepune`) and GitHub coordinates, delete the app, then create it again with the same repository, branch, entrypoint, and custom subdomain, choosing Python 3.13 in **Advanced settings**.
 
 No secrets or external API credentials are required. The dashboard prominently identifies all records and model results as synthetic.
 
